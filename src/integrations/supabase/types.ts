@@ -29,11 +29,12 @@ export type Database = {
           short: string | null
           slug: string
           sort_order: number
-          specs: Json
+          specs: NonNullable<Json>
           title: string | null
           updated_at: string
-          variants: Json
+          variants: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           availability_text?: string
           cover?: string | null
@@ -48,10 +49,10 @@ export type Database = {
           short?: string | null
           slug: string
           sort_order?: number
-          specs?: Json
+          specs?: NonNullable<Json>
           title?: string | null
           updated_at?: string
-          variants?: Json
+          variants?: NonNullable<Json>
         }
         Update: {
           availability_text?: string
@@ -67,10 +68,10 @@ export type Database = {
           short?: string | null
           slug?: string
           sort_order?: number
-          specs?: Json
+          specs?: NonNullable<Json>
           title?: string | null
           updated_at?: string
-          variants?: Json
+          variants?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -81,6 +82,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
