@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { canOrder, type Book } from "./site-data";
+import { CART_STORAGE_KEY, restoreCart } from "./cart-storage";
 
 export type CartItem = {
   /** Унікальний ключ позиції: slug + варіант обкладинки */
@@ -26,27 +27,28 @@ type CartCtx = {
 };
 
 const Ctx = createContext<CartCtx | null>(null);
-const KEY = "ingigerda_cart_v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setItems(JSON.parse(raw));
+      setItems(restoreCart(localStorage.getItem(CART_STORAGE_KEY)));
     } catch {
       // localStorage may be unavailable in private browsing.
     }
+    setRestored(true);
   }, []);
 
   useEffect(() => {
+    if (!restored) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch {
       // Ignore persistence failures; the in-memory cart remains usable.
     }
-  }, [items]);
+  }, [items, restored]);
 
   const add: CartCtx["add"] = (book, qty = 1, variant) => {
     if (!canOrder(book)) return;
@@ -54,7 +56,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((curr) => {
       const existing = curr.find((i) => (i.key ?? i.slug) === key);
       if (existing) {
-        return curr.map((i) => ((i.key ?? i.slug) === key ? { ...i, qty: i.qty + qty } : i));
+        return curr.map((i) => ((i.key ?? i.slug) === key ? { ...i, qty: Math.min(99, i.qty + qty) } : i));
       }
       const priceValue = variant ? variant.priceValue : book.priceValue;
       return [
@@ -67,7 +69,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           price: `${priceValue} грн`,
           priceValue,
           cover: book.cover,
-          qty,
+          qty: Math.min(99, Math.max(1, Math.trunc(qty))),
         },
       ];
     });
@@ -79,7 +81,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const setQty: CartCtx["setQty"] = (key, qty) =>
     setItems((c) =>
       c
-        .map((i) => ((i.key ?? i.slug) === key ? { ...i, qty: Math.max(1, qty) } : i))
+        .map((i) => ((i.key ?? i.slug) === key ? { ...i, qty: Math.min(99, Math.max(1, Math.trunc(qty))) } : i))
         .filter((i) => i.qty > 0),
     );
 

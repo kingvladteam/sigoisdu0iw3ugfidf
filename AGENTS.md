@@ -11,3 +11,6 @@
 
 - Book ordering availability is stored separately from price in the books table and shared across catalog, details, cart and order validation, so upcoming titles cannot be purchased accidentally.
 - New-book announcements use the live catalog and session-scoped dismissal, so they stop appearing when the book becomes orderable or hidden.
+- Restore and validate the cart before enabling localStorage writes; this prevents the initial empty SSR state from overwriting saved purchases.
+- Share checkout validation and payment formatting between the browser and order function, and return a catalog-verified payment summary after Telegram delivery; this keeps the displayed amount and notification consistent.
+- Generate payment QR images locally from the same NBU link used by the payment button; this avoids disclosing order details to third-party QR services.

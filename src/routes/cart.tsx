@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, BookOpen } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, BookOpen, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionLabel } from "@/components/site/SectionLabel";
 import { OrderForm, type DeliveryMethod } from "@/components/site/OrderForm";
 import { useCart } from "@/lib/cart";
+import { PaymentBlock } from "@/components/site/PaymentBlock";
+import type { PaymentSummary } from "@/lib/payment";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { items, count, total, setQty, remove } = useCart();
   const [delivery, setDelivery] = useState<DeliveryMethod>("nova-poshta");
+  const [payment, setPayment] = useState<PaymentSummary | null>(null);
   const freeShippingThreshold = 1000;
   const amountToFreeShipping = freeShippingThreshold - total;
 
@@ -50,7 +53,17 @@ function CartPage() {
           )}
         </Reveal>
 
-        {items.length === 0 ? (
+        {payment ? (
+          <Reveal>
+            <div className="mx-auto mt-10 max-w-2xl">
+              <CheckCircle2 className="mb-3 h-10 w-10 text-accent" />
+              <h2 className="font-display text-3xl font-semibold">Замовлення прийнято!</h2>
+              <p className="mt-3 text-muted-foreground">Дякую за довіру. Оплатіть замовлення за посиланням, QR-кодом або реквізитами нижче.</p>
+              <PaymentBlock payment={payment} />
+              <Button asChild variant="outline" className="mt-6"><Link to="/books"><BookOpen className="h-4 w-4" /> До книг</Link></Button>
+            </div>
+          </Reveal>
+        ) : items.length === 0 ? (
           <Reveal>
             <div className="mt-12 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/40 px-6 py-20 text-center">
               <ShoppingBag className="h-12 w-12 text-muted-foreground/60" />
@@ -104,36 +117,42 @@ function CartPage() {
                       <p className="text-sm text-accent">{item.price}</p>
                       <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                         <div className="inline-flex items-center rounded-full border border-border">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             type="button"
                             onClick={() => setQty(item.key ?? item.slug, item.qty - 1)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-l-full text-foreground/70 transition hover:bg-accent/10 hover:text-accent"
                             aria-label="Зменшити"
                           >
                             <Minus className="h-3.5 w-3.5" />
-                          </button>
+                          </Button>
                           <span className="min-w-8 text-center text-sm font-medium">
                             {item.qty}
                           </span>
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             type="button"
                             onClick={() => setQty(item.key ?? item.slug, item.qty + 1)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-r-full text-foreground/70 transition hover:bg-accent/10 hover:text-accent"
                             aria-label="Збільшити"
                           >
                             <Plus className="h-3.5 w-3.5" />
-                          </button>
+                          </Button>
                         </div>
                         <div className="flex items-center gap-3">
                           <p className="font-medium">{item.qty * item.priceValue} грн</p>
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             type="button"
                             onClick={() => remove(item.key ?? item.slug)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
                             aria-label="Видалити"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -168,7 +187,7 @@ function CartPage() {
 
             <Reveal delay={120}>
               <h2 className="mb-4 font-display text-2xl font-semibold">Контактні дані</h2>
-              <OrderForm items={items} onDeliveryChange={setDelivery} />
+              <OrderForm items={items} onDeliveryChange={setDelivery} onOrderSuccess={setPayment} />
             </Reveal>
           </div>
         )}
