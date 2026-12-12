@@ -14,3 +14,5 @@
 - Restore and validate the cart before enabling localStorage writes; this prevents the initial empty SSR state from overwriting saved purchases.
 - Share checkout validation and payment formatting between the browser and order function, and return a catalog-verified payment summary after Telegram delivery; this keeps the displayed amount and notification consistent.
 - Generate payment QR images locally from the same NBU link used by the payment button; this avoids disclosing order details to third-party QR services.
+- Public catalog reads exclude hidden books; authenticated administrators retain full reads so unpublished books remain editable.
+- Private book photos are served only after matching a visible catalog cover or gallery; administrators use temporary signed previews so drafts and unreferenced uploads stay private.

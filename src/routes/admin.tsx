@@ -6,6 +6,7 @@ import { Plus, Trash2, Upload, LogOut, Save, ArrowUp, ArrowDown } from "lucide-r
 import { supabase } from "@/integrations/supabase/client";
 import { fetchBookRows, mergeBook, type BookRow } from "@/lib/books-db";
 import { books as staticBooks } from "@/lib/site-data";
+import { bookImagePath } from "@/lib/book-image-access";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,22 @@ type Draft = {
   order_enabled: boolean;
   availability_text: string;
 };
+
+function AdminPhoto({ url }: { url: string }) {
+  const path = bookImagePath(url);
+  const [preview, setPreview] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    setPreview(undefined);
+    if (path) {
+      supabase.storage.from("book-images").createSignedUrl(path, 300).then(({ data }) => {
+        if (active) setPreview(data?.signedUrl);
+      });
+    }
+    return () => { active = false; };
+  }, [path]);
+  return <img src={path ? preview : url} alt="" className="aspect-square w-full object-cover" />;
+}
 
 function rowToDraft(row: BookRow): Draft {
   const base = staticBooks.find((b) => b.slug === row.slug);
@@ -470,7 +487,7 @@ function BookEditor({ row }: { row: BookRow }) {
         <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
           {draft.gallery.map((url, i) => (
             <div key={url + i} className="overflow-hidden rounded-lg border border-border">
-              <img src={url} alt="" className="aspect-square w-full object-cover" />
+              <AdminPhoto url={url} />
               <div className="flex items-center justify-between gap-1 p-1">
                 <button
                   type="button"
