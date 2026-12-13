@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, BookOpen, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,9 @@ function CartPage() {
   const { items, count, total, setQty, remove } = useCart();
   const [delivery, setDelivery] = useState<DeliveryMethod>("nova-poshta");
   const [payment, setPayment] = useState<PaymentSummary | null>(null);
+  useEffect(() => {
+    if (payment) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [payment]);
   const freeShippingThreshold = 1000;
   const amountToFreeShipping = freeShippingThreshold - total;
 
