@@ -1,4 +1,17 @@
 export const BOOK_IMAGE_PREFIX = "/api/public/book-image/";
+export const BOOK_IMAGE_RELAY_HEADER = "x-book-image-relay";
+
+// External deployments do not have Lovable Cloud's private storage credentials.
+// The hosted endpoint independently verifies the live catalog before serving photos.
+export async function downloadHostedBookImage(path: string, fetchImage: typeof fetch = fetch): Promise<Blob | null> {
+  if (!bookImagePath(`${BOOK_IMAGE_PREFIX}${path}`)) return null;
+  const response = await fetchImage(`https://ingigerdapreview.lovable.app${BOOK_IMAGE_PREFIX}${path}`, {
+    headers: { [BOOK_IMAGE_RELAY_HEADER]: "1" },
+    redirect: "manual",
+  });
+  if (!response.ok || !/^image\/(jpeg|png|webp|gif|avif)$/.test(response.headers.get("content-type") ?? "")) return null;
+  return response.blob();
+}
 
 export function bookImagePath(url: string): string | undefined {
   if (!url.startsWith(BOOK_IMAGE_PREFIX)) return undefined;

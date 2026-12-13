@@ -5,3 +5,4 @@
 - [x] Verify checkout, persistence, payment rules and responsive layout.
 - [x] Restrict catalog reads to visible books, retaining administrator access.
 - [x] Restrict private photo access and verify published photo delivery.
+- [x] Restore catalog photo delivery on external deployments without private storage credentials and verify the fallback.

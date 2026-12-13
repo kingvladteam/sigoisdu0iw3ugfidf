@@ -16,3 +16,4 @@
 - Generate payment QR images locally from the same NBU link used by the payment button; this avoids disclosing order details to third-party QR services.
 - Public catalog reads exclude hidden books; authenticated administrators retain full reads so unpublished books remain editable.
 - Private book photos are served only after matching a visible catalog cover or gallery; administrators use temporary signed previews so drafts and unreferenced uploads stay private.
+- External deployments without private storage credentials relay catalog-authorized photos through the fixed published image endpoint; a relay marker prevents loops and credentials are never forwarded.
